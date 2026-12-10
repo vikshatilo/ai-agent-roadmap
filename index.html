@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Дорожня карта: Створюємо власного ШІ-агента | 10 клас</title>
+  <meta name="description" content="Безкоштовна дорожня карта для учнів 10 класу: як створити персоналізованого ШІ-агента (зокрема Gemini Skills / Gem-бота) за допомогою 5 доступних інструментів.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --bg-card: #141b2d;
+      --bg-soft: #1a2338;
+      --border: #2a354d;
+      --text: #e8eefc;
+      --text-muted: #9aa8c7;
+      --accent: #6c8cff;
+      --accent-2: #22d3a6;
+      --accent-3: #f59e0b;
+      --danger: #f87171;
+      --radius: 16px;
+      --shadow: 0 10px 40px rgba(0,0,0,0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .container {
+      width: min(1100px, 92%);
+      margin: 0 auto;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      background: rgba(11, 15, 25, 0.85);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 0;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .logo {
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-badge {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #0b0f19;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    nav ul {
+      display: flex;
+      gap: 8px 18px;
+      list-style: none;
+      flex-wrap: wrap;
+      font-size: 0.92rem;
+    }
+
+    nav a { color: var(--text-muted); }
+    nav a:hover { color: var(--text); text-decoration: none; }
+
+    /* Hero */
+    .hero {
+      padding: 64px 0 40px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: -20% -10% auto;
+      height: 420px;
+      background: radial-gradient(ellipse at 30% 20%, rgba(108,140,255,0.25), transparent 55%),
+                  radial-gradient(ellipse at 80% 0%, rgba(34,211,166,0.18), transparent 50%);
+      pointer-events: none;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 36px;
+      align-items: center;
+      position: relative;
+    }
+
+    @media (max-width: 860px) {
+      .hero-grid { grid-template-columns: 1fr; }
+    }
+
+    h1 {
+      font-size: clamp(1.9rem, 4vw, 2.7rem);
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      margin-bottom: 16px;
+    }
+
+    .lead {
+      color: var(--text-muted);
+      font-size: 1.08rem;
+      max-width: 54ch;
+      margin-bottom: 24px;
+    }
+
+    .meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 28px;
+    }
+
+    .pill {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .pill strong { color: var(--text); font-weight: 600; }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 12px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #8b5cf6);
+      color: white;
+    }
+
+    .btn-primary:hover { filter: brightness(1.08); text-decoration: none; }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .btn-ghost:hover { background: var(--bg-soft); text-decoration: none; }
+
+    .hero-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero-card h3 {
+      font-size: 1rem;
+      margin-bottom: 12px;
+      color: var(--accent-2);
+    }
+
+    .checklist { list-style: none; display: grid; gap: 10px; }
+    .checklist li {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+    .checklist li::before {
+      content: "✓";
+      color: var(--accent-2);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    /* Sections */
+    section { padding: 56px 0; }
+    section + section { border-top: 1px solid var(--border); }
+
+    .section-head {
+      margin-bottom: 28px;
+      max-width: 70ch;
+    }
+
+    .section-head h2 {
+      font-size: clamp(1.45rem, 3vw, 1.9rem);
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+
+    .section-head p { color: var(--text-muted); }
+
+    .kicker {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    /* Roadmap steps */
+    .steps {
+      display: grid;
+      gap: 16px;
+      counter-reset: step;
+    }
+
+    .step {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .step-num {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(108,140,255,0.25), rgba(34,211,166,0.2));
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .step h3 { font-size: 1.05rem; margin-bottom: 6px; }
+    .step p { color: var(--text-muted); font-size: 0.95rem; }
+    .step .tip {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: var(--bg-soft);
+      border-radius: 10px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      border-left: 3px solid var(--accent-3);
+    }
+
+    /* Tools grid */
+    .tools {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .tool {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .tool:hover {
+      transform: translateY(-2px);
+      border-color: rgba(108,140,255,0.45);
+    }
+
+    .tool-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .tool h3 { font-size: 1.1rem; }
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge-free { background: rgba(34,211,166,0.15); color: var(--accent-2); }
+    .badge-rec { background: rgba(108,140,255,0.18); color: var(--accent); }
+
+    .tool p { color: var(--text-muted); font-size: 0.92rem; flex-grow: 1; }
+
+    .tool-meta {
+      display: grid;
+      gap: 6px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+
+    .tool-meta span { display: flex; gap: 8px; }
+    .tool-meta strong { color: var(--text); font-weight: 600; min-width: 88px; }
+
+    /* Prompt examples */
+    .examples {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+
+    .example {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .example-head {
+      padding: 14px 16px;
+      background: var(--bg-soft);
+      border-bottom: 1px solid var(--border);
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .example pre {
+      margin: 0;
+      padding: 16px;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.8rem;
+      line-height: 1.55;
+      color: #c7d2fe;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Callout */
+    .callout {
+      background: linear-gradient(135deg, rgba(108,140,255,0.12), rgba(34,211,166,0.08));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-top: 20px;
+    }
+
+    .callout h3 { margin-bottom: 8px; }
+    .callout p, .callout li { color: var(--text-muted); font-size: 0.95rem; }
+    .callout ul { margin: 10px 0 0 18px; display: grid; gap: 6px; }
+
+    /* Safety */
+    .safety-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    .safety-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .safety-item h4 {
+      font-size: 0.98rem;
+      margin-bottom: 6px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .safety-item p { color: var(--text-muted); font-size: 0.9rem; }
+
+    /* Timeline for lesson */
+    .lesson {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+    }
+
+    .lesson-block {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .lesson-block .time {
+      font-weight: 800;
+      color: var(--accent);
+      font-size: 1.1rem;
+      margin-bottom: 6px;
+    }
+
+    .lesson-block p { color: var(--text-muted); font-size: 0.88rem; }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 36px 0 48px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    footer .cols {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 720px) {
+      footer .cols { grid-template-columns: 1fr; }
+    }
+
+    footer h4 { color: var(--text); margin-bottom: 10px; font-size: 0.95rem; }
+    footer ul { list-style: none; display: grid; gap: 6px; }
+
+    .copy {
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      font-size: 0.82rem;
+    }
+
+    /* Utility */
+    .mt-16 { margin-top: 16px; }
+    .mt-24 { margin-top: 24px; }
+    code {
+      font-family: 'JetBrains Mono', monospace;
+      background: var(--bg-soft);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 0.86em;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="logo">
+        ШІ-агент для 10 класу
+        <span class="logo-badge">ВИБІРКОВИЙ КУРС</span>
+      </div>
+      <nav>
+        <ul>
+          <li><a href="#roadmap">Дорожня карта</a></li>
+          <li><a href="#tools">5 інструментів</a></li>
+          <li><a href="#examples">Приклади</a></li>
+          <li><a href="#lesson">Урок 45 хв</a></li>
+          <li><a href="#safety">Безпека</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="kicker">Курс «ШІ і суспільство» · Профільний рівень</div>
+          <h1>Створюємо персоналізованого ШІ-агента (зокрема Gemini-бота)</h1>
+          <p class="lead">
+            Практична дорожня карта для учнів 10 класу: від ідеї до робочого агента без програмування.
+            Фокус на безкоштовних інструментах, які реально доступні школярам.
+          </p>
+          <div class="meta-pills">
+            <span class="pill"><strong>Клас:</strong> 10 (пілотний академічний ліцей)</span>
+            <span class="pill"><strong>Тема:</strong> GPT-агенти / Gemini Skills</span>
+            <span class="pill"><strong>Час:</strong> 45 хвилин + самостійна робота</span>
+          </div>
+          <div class="btn-row">
+            <a class="btn btn-primary" href="#roadmap">Почати дорожню карту</a>
+            <a class="btn btn-ghost" href="#tools">Обрати інструмент</a>
+          </div>
+        </div>
+        <div class="hero-card">
+          <h3>Що ви вмітимете після уроку</h3>
+          <ul class="checklist">
+            <li>Пояснити різницю між звичайним чатом і персоналізованим агентом</li>
+            <li>Написати чіткі інструкції (роль + завдання + формат відповіді)</li>
+            <li>Створити агента в одному з 5 безкоштовних сервісів</li>
+            <li>Протестувати його на реальних шкільних задачах</li>
+            <li>Дотримуватися правил етики та приватності</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- WHAT IS AGENT -->
+    <section id="about">
+      <div class="container">
+        <div class="section-head">
+          <div class="kicker">Базові поняття</div>
+          <h2>Що таке персоналізований ШІ-агент?</h2>
+          <p>
+            Це не просто «чат із ШІ». Агент — це модель з <strong>постійними інструкціями</strong>,
+            яку ви налаштували під конкретну роль: репетитор з математики, помічник з історії,
+            редактор есе, тренер з англійської тощо. Він «пам’ятає» правила поведінки між розмовами.
+          </p>
+        </div>
+
+        <div class="tools">
+          <div class="tool">
+            <h3>Звичайний чат</h3>
+            <p>Кожного разу пояснюєте контекст заново. Відповіді загальні, стиль «стрибає».</p>
+          </div>
+          <div class="tool">
+            <h3>Агент / Gem / Skill / Project</h3>
+            <p>Один раз задали роль, тон, обмеження й знання. Далі просто спілкуєтеся в потрібному режимі.</p>
+          </div>
+          <div class="tool">
+            <h3>Gemini Skills (колишні Gems)</h3>
+            <p>У Google Gemini навички (Skills) замінюють Gems: збережені інструкції, які можна викликати в будь-якому чаті.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROADMAP -->
+    <section id="roadmap">
+      <div class="container">
+        <div class="section-head">
+          <div class="kicker">Дорожня карта</div>
+          <h2>5 кроків до власного ШІ-агента</h2>
+          <p>Цей алгоритм працює майже в усіх сервісах. Спочатку пройдіть його на папері або в нотатнику, потім перенесіть у інструмент.</p>
+        </div>
+
+        <div class="steps">
+          <article class="step">
+            <div class="step-num">1</div>
+            <div>
+              <h3>Оберіть вузьку задачу</h3>
+              <p>Не «помічник з усього», а конкретна роль: «репетитор ЗНО з історії України», «перевіряч есе українською», «пояснювач фізики простими словами».</p>
+              <div class="tip"><strong>Порада:</strong> чим вужча задача — тим кращий результат і легше тестувати.</div>
+            </div>
+          </article>
+
+          <article class="step">
+            <div class="step-num">2</div>
+            <div>
+              <h3>Напишіть інструкції (системний промпт)</h3>
+              <p>Структура, яка працює майже завжди:</p>
+              <p class="mt-16">
+                <code>Роль</code> → хто ти<br>
+                <code>Завдання</code> → що робиш<br>
+                <code>Контекст</code> → для кого / рівень знань<br>
+                <code>Формат</code> → як відповідати<br>
+                <code>Обмеження</code> → чого не робити
+              </p>
+            </div>
+          </article>
+
+          <article class="step">
+            <div class="step-num">3</div>
+            <div>
+              <h3>Додайте знання (за потреби)</h3>
+              <p>Завантажте конспект, критерії оцінювання, список термінів або посилання. Агент відповідатиме «з ваших матеріалів», а не з загальних знань інтернету.</p>
+              <div class="tip"><strong>Увага:</strong> не завантажуйте особисті дані, паролі, чужі роботи без дозволу.</div>
+            </div>
+          </article>
+
+          <article class="step">
+            <div class="step-num">4</div>
+            <div>
+              <h3>Протестуйте на 5–7 реальних запитаннях</h3>
+              <p>Перевірте: чи тримає роль? чи не вигадує факти? чи формат зручний? Підправте інструкції й повторіть тест.</p>
+            </div>
+          </article>
+
+          <article class="step">
+            <div class="step-num">5</div>
+            <div>
+              <h3>Поділіться або використовуйте особисто</h3>
+              <p>Залиште приватним для себе або поділіться з однокласниками (якщо сервіс дозволяє). Зафіксуйте, для яких предметів агент реально допомагає, а де краще працювати самому.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 TOOLS -->
+    <section id="tools">
+      <div class="container">
+        <div class="section-head">
+          <div class="kicker">Безкоштовні інструменти</div>
+          <h2>5 інструментів, які найкраще підходять учням 10 класу</h2>
+          <p>
+            Відібрано за критеріями: безкоштовний старт, мінімум технічних бар’єрів, можливість створити
+            персоналізованого агента/бота, прийнятна доступність з України. Усі посилання — офіційні сайти.
+          </p>
+        </div>
+
+        <div class="tools">
+          <!-- 1 Gemini -->
+          <article class="tool" id="gemini">
+            <div class="tool-top">
+              <h3>1. Google Gemini · Skills</h3>
+              <span class="badge badge-rec">Рекомендовано</span>
+            </div>
+            <p>
+              Навички (Skills) — сучасна заміна Gems. Зберігаєте інструкції та файли, викликаєте їх у чаті.
+              Зручна інтеграція з Google-акаунтом і документами. Ідеально для «gem-бота» в рамках уроку.
+            </p>
+            <div class="tool-meta">
+              <span><strong>Ціна</strong> безкоштовно (обмеження за віком/типом акаунту)</span>
+              <span><strong>Складність</strong> дуже низька</span>
+              <span><strong>Код</strong> не потрібен</span>
+              <span><strong>Сайт</strong> <a href="https://gemini.google.com" target="_blank" rel="noopener">gemini.google.com</a></span>
+            </div>
+          </article>
+
+          <!-- 2 Poe -->
+          <article class="tool">
+            <div class="tool-top">
+              <h3>2. Poe.com · Prompt-боти</h3>
+              <span class="badge badge-free">Free</span>
+            </div>
+            <p>
+              Швидко створюєте бота на базі різних моделей (Claude, GPT, Gemini тощо). Пишете промпт —
+              отримуєте окрему сторінку бота, якою можна ділитися. Зручно порівнювати моделі.
+            </p>
+            <div class="tool-meta">
+              <span><strong>Ціна</strong> безкоштовний рівень + денні бали</span>
+              <span><strong>Складність</strong> низька</span>
+              <span><strong>Код</strong> не потрібен</span>
+              <span><strong>Сайт</strong> <a href="https://poe.com" target="_blank" rel="noopener">poe.com</a></span>
+            </div>
+          </article>
+
+          <!-- 3 Claude -->
+          <article class="tool">
+            <div class="tool-top">
+              <h3>3. Claude · Projects</h3>
+              <span class="badge badge-free">Free</span>
+            </div>
+            <p>
+              Проєкти з власними інструкціями та базою знань (до 5 на безкоштовному плані).
+              Дуже сильний у роботі з довгими текстами, есе, аналізом джерел.
+            </p>
+            <div class="tool-meta">
+              <span><strong>Ціна</strong> безкоштовно (до 5 проєктів)</span>
+              <span><strong>Складність</strong> низька</span>
+              <span><strong>Код</strong> не потрібен</span>
+              <span><strong>Сайт</strong> <a href="https://claude.ai" target="_blank" rel="noopener">claude.ai</a></span>
+            </div>
+          </article>
+
+          <!-- 4 Botpress -->
+          <article class="tool">
+            <div class="tool-top">
+              <h3>4. Botpress</h3>
+              <span class="badge badge-free">Free</span>
+            </div>
+            <p>
+              Візуальний конструктор розмовних агентів. Безкоштовний план: кілька агентів і обмежена
+              кількість розмов на місяць. Добре для тих, хто хоче «справжнього» бота з логікою діалогу.
+            </p>
+            <div class="tool-meta">
+              <span><strong>Ціна</strong> Free (≈100 розмов / міс)</span>
+              <span><strong>Складність</strong> середня</span>
+              <span><strong>Код</strong> не обов’язковий</span>
+              <span><strong>Сайт</strong> <a href="https://botpress.com" target="_blank" rel="noopener">botpress.com</a></span>
+            </div>
+          </article>
+
+          <!-- 5 ChatGPT / custom instructions -->
+          <article class="tool">
+            <div class="tool-top">
+              <h3>5. ChatGPT · Custom instructions</h3>
+              <span class="badge badge-free">Free</span>
+            </div>
+            <p>
+              Навіть на безкоштовному рівні можна задати постійні інструкції (хто ви, як відповідати).
+              Простий старт, якщо вже є акаунт. Для повноцінних Custom GPT часто потрібна підписка —
+              тому для класу краще починати з інструкцій + збережених чатів.
+            </p>
+            <div class="tool-meta">
+              <span><strong>Ціна</strong> безкоштовний рівень</span>
+              <span><strong>Складність</strong> дуже низька</span>
+              <span><strong>Код</strong> не потрібен</span>
+              <span><strong>Сайт</strong> <a href="https://chatgpt.com" target="_blank" rel="noopener">chatgpt.com</a></span>
+            </div>
+          </article>
+        </div>
+
+        <div class="callout">
+          <h3>Який інструмент обрати першим?</h3>
+          <ul>
+            <li><strong>Є Google-акаунт і хочете «gem-бота»</strong> → починайте з <a href="#gemini">Gemini Skills</a>.</li>
+            <li><strong>Хочете швидко порівняти моделі</strong> → Poe.com.</li>
+            <li><strong>Працюєте з довгими текстами / есе</strong> → Claude Projects.</li>
+            <li><strong>Цікавить візуальний конструктор діалогів</strong> → Botpress.</li>
+            <li><strong>Уже сидите в ChatGPT</strong> → Custom instructions як мінімальний старт.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW TO GEMINI -->
+    <section id="gemini-guide">
+      <div class="container">
+        <div class="section-head">
+          <div class="kicker">Практикум</div>
+          <h2>Міні-гід: створення агента в Gemini (Skills)</h2>
+          <p>
+            Назви пунктів меню можуть трохи відрізнятися залежно від типу акаунту (особистий / шкільний)
+            і регіону. Загальна логіка така:
+          </p>
+        </div>
+
+        <div class="steps">
+          <article class="step">
+            <div class="step-num">1</div>
+            <div>
+              <h3>Відкрийте Gemini</h3>
+              <p>Перейдіть на <a href="https://gemini.google.com" target="_blank" rel="noopener">gemini.google.com</a> і увійдіть під Google-акаунтом.</p>
+            </div>
+          </article>
+          <article class="step">
+            <div class="step-num">2</div>
+            <div>
+              <h3>Знайдіть розділ Skills / Customize</h3>
+              <p>У бічній панелі або в налаштуваннях шукайте «Customize» → «Skills» (або «Навички»). Створіть нову навичку вручну або за допомогою підказок Gemini.</p>
+            </div>
+          </article>
+          <article class="step">
+            <div class="step-num">3</div>
+            <div>
+              <h3>Заповніть назву, опис і інструкції</h3>
+              <p>Використайте шаблон з розділу «Приклади» нижче. Опис допомагає моделі розуміти, коли застосовувати навичку.</p>
+            </div>
+          </article>
+          <article class="step">
+            <div class="step-num">4</div>
+            <div>
+              <h3>Додайте файли знань (опційно)</h3>
+              <p>Конспект теми, критерії есе, список формул. Не завантажуйте чутливі дані.</p>
+            </div>
+          </article>
+          <article class="step">
+            <div class="step-num">5</div>
+            <div>
+              <h3>Протестуйте й збережіть</h3>
+              <p>Задайте кілька типових запитань з уроку. Якщо відповіді «пливуть» — уточніть обмеження в інструкціях.</p>
+            </div>
+          </article>
+        </div>
+
+        <div class="callout mt-24">
+          <h3>Важливо щодо віку та акаунтів</h3>
+          <p>
+            Доступність Skills / Gems залежить від типу акаунту та політики Google (особистий / Workspace / освітній).
+            Якщо пункт меню відсутній — використайте Poe або Claude Projects: логіка створення агента та сама.
+            Для шкільних акаунтів уточніть у вчителя ІКТ або адміністратора, які сервіси дозволені політикою закладу.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- EXAMPLES -->
+    <section id="examples">
+      <div class="container">
+        <div class="section-head">
+          <div class="kicker">Шаблони</div>
+          <h2>Готові промпти для шкільних агентів</h2>
+          <p>Скопіюйте, підставте свій предмет і рівень. Працюють у Gemini, Poe, Claude, ChatGPT.</p>
+        </div>
+
+        <div class="examples">
+          <article class="example">
+            <div class="example-head">🧮 Репетитор з математики (10 клас)</div>
+            <pre>Ти — терплячий репетитор з математики для учня 10 класу профільного рівня (Україна).
+
+Завдання:
+- Пояснюй теми крок за кроком, без стрибків.
+- Спочатку давай підказку, а не готову відповідь.
+- Після розв’язання пропонуй 1 схожу задачу для самостійної перевірки.
+
+Формат відповіді:
+1) Коротка ідея методу
+2) Кроки розв’язання
+3) Типові помилки
+4) Задача на закріплення
+
+Обмеження:
+- Не розв’язуй контрольну роботу замість учня повністю.
+- Якщо тема виходить за програму 10 класу — попереджай.</pre>
+          </article>
+
+          <article class="example">
+            <div class="example-head">✍️ Редактор есе українською</div>
+            <pre>Ти — редактор учнівських есе українською мовою для 10 класу.
+
+Завдання:
+- Виправляй мовні помилки й пояснюй правила коротко.
+- Покращуй структуру (теза → аргументи → висновок).
+- Зберігай голос учня: не переписуй текст «під себе».
+
+Формат:
+1) Оцінка структури (1–5) + 1 речення чому
+2) 3 головні мовні зауваження
+3) Покращений фрагмент (не весь текст)
+4) Питання для уточнення позиції автора
+
+Не пиши готове есе з нуля замість учня.</pre>
+          </article>
+
+          <article class="example">
+            <div class="example-head">📜 Помічник з історії України</div>
+            <pre>Ти — помічник з історії України для підготовки до уроків і ЗНО (рівень 10 класу).
+
+Завдання:
+- Давай факти з датами та причинно-наслідковими зв’язками.
+- Відрізняй встановлені факти від інтерпретацій.
+- Пропонуй схему «причина → подія → наслідок».
+
+Формат:
+- Короткий виклад (5–7 речень)
+- Ключові дати / постаті
+- 3 питання для самоперевірки
+- 1 пастка (типова помилка на тестах)
+
+Якщо невпевнений у факті — чесно скажи й запропонуй, де перевірити.</pre>
+          </article>
+
+          <article class="example">
+            <div class="example-head">🇬🇧 Тренер розмовної англійської</div>
+            <pre>You are a friendly English conversation coach for a Ukrainian 10th-grade student (B1–B2).
+
+Goals:
+- Correct mistakes gently after the student’s message.
+- Keep replies short (4–8 sentences).
+- Ask one follow-up question to continue the dialogue.
+
+Style:
+- Clear, modern English.
+- Explain difficult words in simple English + short Ukrainian hint if needed.
+
+Never write the whole dialogue for the student. Encourage them to answer.</pre>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- LESSON PLAN 45 MIN -->
+    <section id="lesson">
+      <div class="container">
+        <div class="section-head">
+          <div class="kicker">Урок</div>
+          <h2>Структура заняття на 45 хвилин</h2>
+          <p>Орієнтовний таймінг для вчителя. Можна адаптувати під кількість комп’ютерів і доступ до акаунтів.</p>
+        </div>
+
+        <div class="lesson">
+          <div class="lesson-block">
+            <div class="time">0–7 хв</div>
+            <p>Що таке агент vs звичайний чат. Приклади з життя</p>
+          </div>
+          <div class="lesson-block">
+            <div class="time">7–15 хв</div>
+            <p>Розбір шаблону інструкцій. Учні пишуть роль для свого предмета</p>
+          </div>
+          <div class="lesson-block">
+            <div class="time">15–35 хв</div>
+            <p>Практикум: створення агента в обраному інструменті + тест на 3 запитання</p>
+          </div>
+          <div class="lesson-block">
+            <div class="time">35–42 хв</div>
+            <p>Міні-презентація: 2–3 учні показують свого агента</p>
+          </div>
+          <div class="lesson-block">
+            <div class="time">42–45 хв</div>
+            <p>Етика, приватність, домашнє завдання</p>
+          </div>
+        </div>
+
+        <div class="callout mt-24">
+          <h3>Домашнє завдання (на вибір)</h3>
+          <ul>
+            <li>Доопрацювати агента під один конкретний урок наступного тижня.</li>
+            <li>Порівняти відповіді свого агента і «голого» чату на одне й те саме запитання (скрін + 3 речення висновку).</li>
+            <li>Написати коротку рефлексію: де агент допомагає навчанню, а де заважає мислити самостійно.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SAFETY -->
+    <section id="safety">
+      <div class="container">
+        <div class="section-head">
+          <div class="kicker">ШІ і суспільство</div>
+          <h2>Етика, безпека та академічна доброчесність</h2>
+          <p>Персональний агент — потужний інструмент. Використовуйте його як тренажер, а не як «автопілот» замість мислення.</p>
+        </div>
+
+        <div class="safety-grid">
+          <div class="safety-item">
+            <h4>🔒 Приватність</h4>
+            <p>Не завантажуйте паспортні дані, паролі, листування, чужі роботи. Перевіряйте налаштування історії чатів.</p>
+          </div>
+          <div class="safety-item">
+            <h4>📝 Доброчесність</h4>
+            <p>Агент може пояснювати й перевіряти — але здавати згенерований текст як свій = порушення правил школи.</p>
+          </div>
+          <div class="safety-item">
+            <h4>🧠 Критичне мислення</h4>
+            <p>Моделі помиляються й «вигадують». Завжди звіряйте факти з підручником і перевіреними джерелами.</p>
+          </div>
+          <div class="safety-item">
+            <h4>⚖️ Вік і правила сервісів</h4>
+            <p>Дотримуйтесь вікових обмежень платформ. За потреби використовуйте акаунт з дозволу батьків / школи.</p>
+          </div>
+          <div class="safety-item">
+            <h4>🌍 Суспільний вплив</h4>
+            <p>Подумайте: як масове використання агентів змінює навчання, роботу й довіру до інформації?</p>
+          </div>
+          <div class="safety-item">
+            <h4>🛠️ Відповідальність</h4>
+            <p>Ви — автор кінцевого результату. ШІ допомагає, але рішення і перевірка залишаються за вами.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GITHUB -->
+    <section id="github">
+      <div class="container">
+        <div class="section-head">
+          <div class="kicker">Для вчителя</div>
+          <h2>Як викласти цей сайт на GitHub Pages</h2>
+          <p>Сайт статичний (один HTML-файл). Його можна розмістити безкоштовно за кілька хвилин.</p>
+        </div>
+
+        <div class="steps">
+          <article class="step">
+            <div class="step-num">1</div>
+            <div>
+              <h3>Створіть репозиторій</h3>
+              <p>На GitHub: New repository → назва на кшталт <code>ai-agent-roadmap</code> → Public.</p>
+            </div>
+          </article>
+          <article class="step">
+            <div class="step-num">2</div>
+            <div>
+              <h3>Завантажте файл</h3>
+              <p>Додайте <code>index.html</code> у корінь репозиторію (через web-інтерфейс або git).</p>
+            </div>
+          </article>
+          <article class="step">
+            <div class="step-num">3</div>
+            <div>
+              <h3>Увімкніть Pages</h3>
+              <p>Settings → Pages → Source: Deploy from a branch → Branch: <code>main</code> / root → Save.</p>
+            </div>
+          </article>
+          <article class="step">
+            <div class="step-num">4</div>
+            <div>
+              <h3>Поширте посилання</h3>
+              <p>Через 1–2 хвилини сайт буде доступний за адресою <code>https://ВАШ_НІК.github.io/ai-agent-roadmap/</code>.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="cols">
+        <div>
+          <h4>Про матеріал</h4>
+          <p>
+            Дорожня карта для вибіркового курсу «ШІ і суспільство» (10 клас, профільний рівень).
+            Мета — дати учням безпечний і практичний старт у створенні персоналізованих ШІ-агентів.
+          </p>
+        </div>
+        <div>
+          <h4>Офіційні посилання</h4>
+          <ul>
+            <li><a href="https://gemini.google.com" target="_blank" rel="noopener">Google Gemini</a></li>
+            <li><a href="https://poe.com" target="_blank" rel="noopener">Poe</a></li>
+            <li><a href="https://claude.ai" target="_blank" rel="noopener">Claude</a></li>
+            <li><a href="https://botpress.com" target="_blank" rel="noopener">Botpress</a></li>
+            <li><a href="https://chatgpt.com" target="_blank" rel="noopener">ChatGPT</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Навігація</h4>
+          <ul>
+            <li><a href="#roadmap">Дорожня карта</a></li>
+            <li><a href="#tools">5 інструментів</a></li>
+            <li><a href="#examples">Приклади промптів</a></li>
+            <li><a href="#safety">Безпека</a></li>
+            <li><a href="#github">GitHub Pages</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="copy">
+        Матеріал для освітніх цілей. Перевіряйте актуальні умови сервісів (ліміти, вік, регіональна доступність) безпосередньо на офіційних сайтах — вони можуть змінюватися.
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
